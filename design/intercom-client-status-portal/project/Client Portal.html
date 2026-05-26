@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Inside Success — Client Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="tokens.css" />
+<style>
+  html, body { background:#13110f; margin:0; padding:0; }
+  body { font-family: 'Archivo', system-ui, sans-serif; color:#f5f1ea; overflow-x:hidden; }
+  ::selection { background: rgba(228,36,44,0.35); color:#fff; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { scrollbar-width: none; }
+</style>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="shared.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="app-shared.jsx"></script>
+<script type="text/babel" src="app-login.jsx"></script>
+<script type="text/babel" src="app-dashboard.jsx"></script>
+<script type="text/babel" src="app-milestone.jsx"></script>
+<script type="text/babel" src="app-documents.jsx"></script>
+<script type="text/babel" src="app-activities.jsx"></script>
+<script type="text/babel" src="app-deliverables.jsx"></script>
+<script type="text/babel" src="app-howto.jsx"></script>
+<script type="text/babel" src="app-submit-links.jsx"></script>
+
+<script type="text/babel">
+  const { useState } = React;
+  const {
+    AppShell, LoginScreen, Dashboard, MilestoneDetail, DocumentsPage, ActivitiesPage, DeliverablesPage, HowToPage, SubmitLinksModal,
+    AppContext, useTweaks, TweaksPanel, TweakSection, TweakColor, TweakToggle, TweakSelect, TweakRadio,
+  } = window;
+
+  const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+    "accent": "#e4242c",
+    "background": "#13110f",
+    "currentStep": "review",
+    "package": "VIP",
+    "loggedIn": true
+  }/*EDITMODE-END*/;
+
+  function App() {
+    const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+    const [view, setView] = useState('dashboard');
+    const [milestoneId, setMilestoneId] = useState(tweaks.currentStep || 'booking');
+    const [submitOpen, setSubmitOpen] = useState(false);
+
+    const loggedIn = !!tweaks.loggedIn;
+
+    const ctx = {
+      view, setView,
+      milestoneId, setMilestoneId,
+      openMilestone: (id) => { setMilestoneId(id); setView('milestone'); window.scrollTo({top:0, behavior:'instant'}); },
+      goto: (v) => { setView(v); window.scrollTo({top:0, behavior:'instant'}); },
+      currentStepId: tweaks.currentStep,
+      packageName: tweaks.package,
+      submitOpen, setSubmitOpen,
+      signOut: () => setTweak('loggedIn', false),
+    };
+
+    return (
+      <AppContext.Provider value={ctx}>
+        <style>{`:root { --accent: ${tweaks.accent}; --bg-canvas: ${tweaks.background}; }`}</style>
+
+        {!loggedIn ? (
+          <LoginScreen onLogin={() => setTweak('loggedIn', true)} />
+        ) : (
+          <AppShell>
+            {view === 'dashboard'    && <Dashboard />}
+            {view === 'milestone'    && <MilestoneDetail id={milestoneId} />}
+            {view === 'documents'    && <DocumentsPage />}
+            {view === 'activities'   && <ActivitiesPage />}
+            {view === 'deliverables' && <DeliverablesPage />}
+            {view === 'howto'        && <HowToPage />}
+          </AppShell>
+        )}
+
+        <SubmitLinksModal open={submitOpen} onClose={() => setSubmitOpen(false)} />
+
+        <TweaksPanel title="Tweaks">
+          <TweakSection title="Brand">
+            <TweakColor label="Accent (signature red)" value={tweaks.accent} onChange={v => setTweak('accent', v)}
+              options={["#e4242c", "#d4242c", "#c8161d", "#ff3340", "#b8050c"]} />
+          </TweakSection>
+          <TweakSection title="State">
+            <TweakSelect label="Current step" value={tweaks.currentStep} onChange={v => setTweak('currentStep', v)}
+              options={[
+                { value:'onboarding', label:'Step 1 — Onboarding' },
+                { value:'booking',    label:'Step 2 — Studio Booking' },
+                { value:'shoot',      label:'Step 3 — Shoot Day' },
+                { value:'postshoot',  label:'Step 4 — Post-Shoot' },
+                { value:'review',     label:'Step 5 — Episode Review' },
+                { value:'launch',     label:'Step 6 — Approval & Launch' },
+                { value:'support',    label:'Step 7 — Ongoing Support' },
+              ]} />
+            <TweakToggle label="Logged in" value={tweaks.loggedIn} onChange={v => setTweak('loggedIn', v)} />
+          </TweakSection>
+          <TweakSection title="Package">
+            <TweakRadio label="Package tier" value={tweaks.package} onChange={v => setTweak('package', v)}
+              options={[
+                { value:'Standard', label:'Standard' },
+                { value:'Premium',  label:'Premium' },
+                { value:'VIP',      label:'VIP' },
+              ]} />
+          </TweakSection>
+        </TweaksPanel>
+      </AppContext.Provider>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

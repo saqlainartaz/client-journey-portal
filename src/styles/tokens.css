@@ -1,0 +1,48 @@
+/* Inside Success — Cinematic dark tokens
+ * Mirrors the prototype tokens (see the read-only handoff folder) verbatim.
+ * Source of truth for the visual system. Do not introduce a separate token set. */
+:root {
+  /* Black scale */
+  --ink-0: #000000;
+  --ink-1: #0a0a0b;
+  --ink-2: #111113;
+  --ink-3: #18181b;
+  --ink-4: #1f1f23;
+  --ink-5: #2a2a30;
+  --ink-6: #3a3a42;
+
+  /* Cream / paper */
+  --paper-0: #ffffff;
+  --paper-1: #f5f1ea;
+  --paper-2: #e8e2d6;
+  --paper-3: #b8b0a0;
+
+  /* Mute greys */
+  --mute-1: #8a8a92;
+  --mute-2: #5a5a62;
+
+  /* Signature red */
+  --red-0: #ff2d2d;
+  --red-1: #e50914;
+  --red-2: #c1070f;
+  --red-3: #8b0509;
+  --red-glow: rgba(229,9,20,0.35);
+
+  /* Accents */
+  --amber: #e4a93c;
+  --green: #4ade80;
+
+  /* Canvas + accent (set dynamically by the app) */
+  --bg-canvas: #13110f;
+  --accent: #e4242c;
+
+  /* Type — font-family stacks. Actual font loading happens via next/font in app/layout.tsx,
+   * which sets matching --font-* CSS variables on <html>; these fallback stacks consume them. */
+  --font-display: var(--next-font-display, 'Anton'), 'Archivo', sans-serif;
+  --font-sans: var(--next-font-sans, 'Archivo'), 'Manrope', system-ui, sans-serif;
+  --font-narrow: var(--next-font-narrow, 'Archivo Narrow'), 'Archivo', sans-serif;
+  --font-serif: var(--next-font-serif, 'Cormorant Garamond'), 'Times New Roman', serif;
+  --font-mono: var(--next-font-mono, 'JetBrains Mono'), ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }

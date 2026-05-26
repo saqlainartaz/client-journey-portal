@@ -1,0 +1,11 @@
+{
+  "disabledMcpjsonServers": [
+    "n8n-mcp"
+  ],
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(git add *)"
+    ]
+  }
+}
